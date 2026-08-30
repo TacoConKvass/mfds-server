@@ -81,7 +81,12 @@ in {
     } server.additionalConfig;
 
     mkService = name: server: { name = "dscr-server-${name}"; value = mkDefinition server; };
+    getServicePkgs = server: [ server.package server.frontend ];
+    enabledServers = lib.attrValues enabled;
+    getPkgs = servers: lib.map (getServicePkgs) servers;
   in {
     systemd.services = lib.mapAttrs' (mkService) enabled;
+
+    environment.systemPackages = lib.concatLists (getPkgs enabledServers);
   };
 }

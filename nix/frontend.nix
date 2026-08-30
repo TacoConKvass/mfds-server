@@ -2,7 +2,7 @@
   lib,
   stdenvNoCC,
   port ? 3101, # local websocket port to connect to
-  publicAddress ? "dscr-relay.dixonary.co.uk", # public address of websocket to connect to when not using localhost
+  publicAddress ? "wss://dscr-relay.dixonary.co.uk", # public address of websocket to connect to when not using localhost
 }:
 
 stdenvNoCC.mkDerivation {
@@ -13,7 +13,7 @@ stdenvNoCC.mkDerivation {
   patchPhase = ''
     substituteInPlace mfds.js --replace-fail \
       "wss://dscr-relay.dixonary.co.uk" \
-      "wss://${lib.toString publicAddress}"
+      "${lib.toString publicAddress}"
 
     substituteInPlace mfds.js --replace-fail \
       "ws://localhost:3101" \
