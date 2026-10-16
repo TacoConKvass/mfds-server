@@ -3,7 +3,7 @@
   inputs.flake-utils.url = "github:numtide/flake-utils";
 
   outputs = { nixpkgs, flake-utils, self, ... } : (flake-utils.lib.eachDefaultSystem (system: let
-      pkgs = import nixpkgs { inherit system; };
+      pkgs = import nixpkgs.legacyPackages.${system};
     in {
       packages = rec {
         mfds-server = pkgs.haskellPackages.callPackage ./nix/default.nix { };
