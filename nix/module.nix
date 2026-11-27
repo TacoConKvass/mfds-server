@@ -65,13 +65,14 @@ in {
 
   config = let
     enabled = lib.filterAttrs (name: server: server.enable) cfg;
-    mkDefinition = server: lib.recursiveUpdate {
+    mkDefinition = name: server: lib.recursiveUpdate {
       after = [ "network.target" ];
       wantedBy = [ "multi-user.target" ];
    
-      serviceConfig = {
+      serviceConfig = rec {
         ExecStart = "${server.package}/bin/mfds-server";
-        WorkingDirectory = server.frontend;
+        WorkingDirectory = "/var/public/dscr-server-${name}";
+        BindPaths="${server.frontend}/public:${WorkingDirectory}/public";
       };
 
       environment = {
@@ -80,7 +81,7 @@ in {
       };
     } server.additionalConfig;
 
-    mkService = name: server: { name = "dscr-server-${name}"; value = mkDefinition server; };
+    mkService = name: server: { name = "dscr-server-${name}"; value = mkDefinition name server; };
     getServicePkgs = server: [ server.package server.frontend ];
     enabledServers = lib.attrValues enabled;
     getPkgs = servers: lib.map (getServicePkgs) servers;
